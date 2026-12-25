@@ -1,0 +1,111 @@
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local old = player.PlayerGui:FindFirstChild("GingerbreadFarm")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "GingerbreadFarm"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(300, 230)
+main.Position = UDim2.new(0.5, -150, 0.5, -115)
+main.BackgroundColor3 = Color3.fromRGB(20, 50, 30)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+
+local bg = Instance.new("ImageLabel")
+bg.Size = UDim2.fromScale(1, 1)
+bg.BackgroundTransparency = 1
+bg.Image = "rbxassetid://79407005756297"
+bg.ScaleType = Enum.ScaleType.Crop
+bg.ZIndex = 1
+bg.Parent = main
+
+local overlay = Instance.new("Frame")
+overlay.Size = UDim2.fromScale(1, 1)
+overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+overlay.BackgroundTransparency = 0.4
+overlay.BorderSizePixel = 0
+overlay.ZIndex = 2
+overlay.Parent = main
+
+local function makeButton(name, text, y, width)
+    local b = Instance.new("TextButton")
+    b.Name = name
+    b.Size = UDim2.fromOffset(width or 220, 42)
+    b.Position = UDim2.new(0.5, -(width or 220)/2, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(170, 30, 30)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 17
+    b.Text = text
+    b.ZIndex = 3
+    b.Parent = main
+    return b
+end
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -85, 0, 42)
+title.Position = UDim2.fromOffset(8, 4)
+title.BackgroundTransparency = 1
+title.Text = "GINGERBREAD FARM"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 17
+title.ZIndex = 3
+title.Parent = main
+
+local close = makeButton("Close", "X", 5, 30)
+close.Position = UDim2.new(1, -35, 0, 5)
+
+local minimize = makeButton("Minimize", "-", 5, 30)
+minimize.Position = UDim2.new(1, -70, 0, 5)
+
+local farm = makeButton("AutoFarm", "AUTO FARM: OFF", 65)
+local kill = makeButton("AutoKill", "AUTO KILL: OFF", 120)
+
+local farmOn = false
+local killOn = false
+
+local function updateToggle(button, name, enabled)
+    button.Text = name .. ": " .. (enabled and "ON" or "OFF")
+    button.BackgroundColor3 = enabled
+        and Color3.fromRGB(25, 160, 65)
+        or Color3.fromRGB(170, 30, 30)
+end
+
+farm.MouseButton1Click:Connect(function()
+    farmOn = not farmOn
+    updateToggle(farm, "AUTO FARM", farmOn)
+end)
+
+kill.MouseButton1Click:Connect(function()
+    killOn = not killOn
+    updateToggle(kill, "AUTO KILL", killOn)
+end)
+
+local minimized = false
+
+minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    main.Size = minimized
+        and UDim2.fromOffset(300, 50)
+        or UDim2.fromOffset(300, 230)
+
+    farm.Visible = not minimized
+    kill.Visible = not minimized
+    bg.Visible = not minimized
+    overlay.Visible = not minimized
+
+    minimize.Text = minimized and "+" or "-"
+end)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
